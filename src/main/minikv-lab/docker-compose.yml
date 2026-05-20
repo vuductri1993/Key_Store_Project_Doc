@@ -1,0 +1,64 @@
+services:
+  redis-1:
+    image: redis:7-alpine
+    networks: [minikv-net]
+
+  redis-2:
+    image: redis:7-alpine
+    networks: [minikv-net]
+
+  redis-3:
+    image: redis:7-alpine
+    networks: [minikv-net]
+
+  storage-1:
+    build:
+      context: .
+      dockerfile: kv-storage/Dockerfile
+    environment:
+      SERVER_PORT: 8080
+      NODE_ID: node-1
+      SPRING_DATA_REDIS_HOST: redis-1
+      SPRING_DATA_REDIS_PORT: 6379
+    depends_on: [redis-1]
+    networks: [minikv-net]
+
+  storage-2:
+    build:
+      context: .
+      dockerfile: kv-storage/Dockerfile
+    environment:
+      SERVER_PORT: 8080
+      NODE_ID: node-2
+      SPRING_DATA_REDIS_HOST: redis-2
+      SPRING_DATA_REDIS_PORT: 6379
+    depends_on: [redis-2]
+    networks: [minikv-net]
+
+  storage-3:
+    build:
+      context: .
+      dockerfile: kv-storage/Dockerfile
+    environment:
+      SERVER_PORT: 8080
+      NODE_ID: node-3
+      SPRING_DATA_REDIS_HOST: redis-3
+      SPRING_DATA_REDIS_PORT: 6379
+    depends_on: [redis-3]
+    networks: [minikv-net]
+
+  gateway:
+    build:
+      context: .
+      dockerfile: kv-gateway/Dockerfile
+    environment:
+      SERVER_PORT: 8080
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on: [storage-1, storage-2, storage-3]
+    ports:
+      - "8080:8080"
+    networks: [minikv-net]
+
+networks:
+  minikv-net:
+    driver: bridge
