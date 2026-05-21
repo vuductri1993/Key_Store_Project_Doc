@@ -1,0 +1,11 @@
+package vn.trivd.demo_kv.enums;
+
+public enum PaymentResponseCode {
+    PAYMENT_SUCCESS,
+    PAYMENT_FAILED,
+    PAYMENT_PROCESSING,
+    PAYMENT_ALREADY_PROCESSED,
+    IDEMPOTENCY_CONFLICT,
+    PAYMENT_NOT_FOUND,
+    VALIDATION_ERROR
+}

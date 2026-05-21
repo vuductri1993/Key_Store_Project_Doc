@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: demo-kv
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+payment:
+  idempotency:
+    ttl-seconds: 86400
+    key-prefix: idem
+    payment-index-prefix: pay
+  psp:
+    mock-delay-ms: ${PSP_MOCK_DELAY_MS:0}
+    mock-fail-order-ids: ${PSP_MOCK_FAIL_ORDER_IDS:ord_fail}

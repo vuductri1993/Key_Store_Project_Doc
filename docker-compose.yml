@@ -1,0 +1,46 @@
+# Tên nhóm trên Docker Desktop (Containers → stack "demo-kv")
+name: demo-kv
+
+services:
+  redis:
+    image: redis:7
+    container_name: redis
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: redis-commander
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_DB: 0
+      REDIS_HOSTS: "local:redis:6379:0"
+    ports:
+      - "8089:8081"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  # Spring Boot — chỉ chạy khi cần: docker compose --profile with-app up -d
+  demo-kv:
+    profiles: ["with-app"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: demo-kv
+    ports:
+      - "8080:8080"
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+volumes:
+  redis_data:
